@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (not released yet)
+## 0.1.0 (2026-12-29)
 
 - 21 rules for files, Git, secrets, databases, infrastructure and honest test results.
 - Three answers: stop, ask, warn. Every answer says what to do instead.

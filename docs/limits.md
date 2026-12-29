@@ -12,6 +12,7 @@ Every line in this table is also a test, so the list stays true.
 | Command | Why it gets through |
 |---|---|
 | `python3 cleanup.py` | The script is not read. |
+| `echo 'rm -rf src' > x.sh; sh x.sh` | What a command writes into a file is not followed. |
 | `a=rm; $a -rf src` | The program name is in a variable. |
 | `echo cm0gLXJmIC8= \| base64 -d \| sh` | The text is decoded only when it runs. |
 | `node -e "require('fs').rmSync('src',{recursive:true})"` | Program text inside other languages is only checked for a few patterns. |
