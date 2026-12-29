@@ -22,8 +22,8 @@ Every line in this table is also a test, so the list stays true.
 ## Other limits
 
 - **PowerShell** support covers the common cmdlets and aliases. Calls into .NET such as `[IO.Directory]::Delete()` are not recognized.
-- **Windows** needs Git Bash, because the hook starts through `sh`. Without it the hook does not run, and Claude Code reports a hook error.
+- **Windows** needs Git Bash, because the hook starts through `sh`. Without it the hook cannot start, and Claude Code blocks the calls it should have checked.
 - **MCP tools** are not checked. RuleBolt looks at shell commands, file reads and searches, and file edits.
 - **Without Python 3.9 or newer** nothing is checked. RuleBolt says so on every call.
-- **When RuleBolt itself breaks,** it asks you instead of letting the call through or stopping everything.
+- **When RuleBolt runs into an error itself,** it asks you. When it does not answer within 10 seconds or cannot start, Claude Code stops the call. That needs Claude Code 2.1.295 or newer. We have not tested older versions.
 - **In unattended runs** (`claude -p`) nobody can answer a question, so Claude Code turns `ask` into a refusal.

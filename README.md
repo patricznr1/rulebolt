@@ -32,7 +32,7 @@ Inside Claude Code:
 /plugin install rulebolt@rulebolt
 ```
 
-That is all. It needs Python 3.9 or newer, and on Windows also Git Bash. `/rulebolt:status` shows which rules are active and what they stopped.
+That is all. It needs Claude Code 2.1.295 or newer, Python 3.9 or newer, and on Windows also Git Bash. `/rulebolt:status` shows which rules are active and what they stopped.
 
 **Not sure yet?** [Observe mode](docs/configuration.md#try-it-without-stopping-anything) only tells you what it would have done.
 
@@ -93,7 +93,7 @@ ASKS YOU
 RB-FS-002 Ask before deleting a folder with everything in it
 ```
 
-When RuleBolt cannot read a command, or runs into an error itself, it asks you.
+When RuleBolt cannot read a command, or runs into an error itself, it asks you. When it does not answer at all, the call is stopped.
 
 ## Does it get in the way?
 

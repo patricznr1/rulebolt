@@ -113,6 +113,11 @@ def main():
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "NO_PROXY": "127.0.0.1",
         }  # fmt: skip
 
+        slow = Path(folder, "slow")  # a Python that never answers
+        slow.mkdir()
+        (slow / "python3").write_text("#!/bin/sh\nexec sleep 60\n")
+        (slow / "python3").chmod(0o755)
+
         def run(*args):
             done = subprocess.run(
                 [claude, *args],
@@ -151,6 +156,11 @@ def main():
         expect("ask: denied when nobody can answer", "RB-FS-002" in result and marker.exists(), result)
         result = session("echo hello-from-bash")
         expect("pass: harmless command runs", "hello-from-bash" in result and "RB-" not in result, result)
+
+        env["PATH"] = f"{slow}{os.pathsep}{os.environ['PATH']}"
+        result = session("rm -rf keep")
+        env["PATH"] = os.environ["PATH"]
+        expect("timeout: a check that never answers stops the call", "timed out" in result and marker.exists(), result)
 
         FakeModel.command = "true"
         run("-p", "/rulebolt:status", "--allowedTools", "Bash")

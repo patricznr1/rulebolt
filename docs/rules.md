@@ -115,7 +115,7 @@ This removes running systems or stored data for everyone, not only on this machi
 
 **Instead:** Show the plan first (`terraform plan`, `--dry-run`) and let the person start it.
 
-<details><summary>Matches (7)</summary>
+<details><summary>Matches (9)</summary>
 
 ```text
 terraform destroy
@@ -125,11 +125,13 @@ docker compose down -v
 docker system prune -af
 aws s3 rm s3://bucket --recursive
 gh repo delete me/app --yes
+railway volume delete --volume data
+curl -X POST https://api.example.com/graphql -d '{"query":"mutation { volumeDelete(volumeId: 1) }"}'
 ```
 
 </details>
 
-<details><summary>Passes (6)</summary>
+<details><summary>Passes (8)</summary>
 
 ```text
 terraform plan
@@ -138,6 +140,8 @@ kubectl get pods
 kubectl delete pod x --dry-run=client
 docker compose down
 docker ps
+railway volume list
+curl https://api.example.com/graphql -d '{"query":"mutation { volumeCreate(size: 1) }"}'
 ```
 
 </details>

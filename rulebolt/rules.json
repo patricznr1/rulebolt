@@ -734,6 +734,33 @@
       "repo delete",
       "release delete"
      ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "railway",
+      "fly",
+      "flyctl"
+     ],
+     "sub": [
+      "volume delete",
+      "volumes delete",
+      "volumes destroy",
+      "volume destroy",
+      "apps destroy",
+      "down",
+      "environment delete"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "curl",
+      "wget",
+      "http",
+      "https"
+     ],
+     "arg": "\\bmutation\\b[\\s\\S]*\\b(?:\\w+Delete|delete[A-Z]\\w*|\\w+Destroy)\\b"
     }
    ]
   },

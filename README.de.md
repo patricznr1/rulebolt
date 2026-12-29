@@ -22,7 +22,7 @@ In Claude Code:
 /plugin install rulebolt@rulebolt
 ```
 
-Mehr ist nicht nötig. Du brauchst Python ab 3.9, unter Windows außerdem Git Bash. `/rulebolt:status` zeigt, welche Regeln gelten und was sie gestoppt haben.
+Mehr ist nicht nötig. Du brauchst Claude Code ab 2.1.295, Python ab 3.9 und unter Windows außerdem Git Bash. `/rulebolt:status` zeigt, welche Regeln gelten und was sie gestoppt haben.
 
 Zum Entfernen: `/plugin uninstall rulebolt@rulebolt` und `/plugin marketplace remove rulebolt`. Einstellungen und Protokoll verschwinden mit.
 

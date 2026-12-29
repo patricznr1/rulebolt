@@ -9,6 +9,7 @@
             "type": "command",
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\"",
             "timeout": 10,
+            "onFailure": "block",
             "statusMessage": "RuleBolt is checking"
           }
         ]

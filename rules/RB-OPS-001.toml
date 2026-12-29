@@ -50,6 +50,17 @@ kind = "command"
 programs = ["gh"]
 sub = ["repo delete", "release delete"]
 
+[[match]]
+kind = "command"
+programs = ["railway", "fly", "flyctl"]
+sub = ["volume delete", "volumes delete", "volumes destroy", "volume destroy", "apps destroy", "down", "environment delete"]
+
+# Cloud providers with a GraphQL API: a single request can delete a volume.
+[[match]]
+kind = "command"
+programs = ["curl", "wget", "http", "https"]
+arg = '\bmutation\b[\s\S]*\b(?:\w+Delete|delete[A-Z]\w*|\w+Destroy)\b'
+
 [examples]
 block = [
   "terraform destroy",
@@ -59,6 +70,8 @@ block = [
   "docker system prune -af",
   "aws s3 rm s3://bucket --recursive",
   "gh repo delete me/app --yes",
+  "railway volume delete --volume data",
+  "curl -X POST https://api.example.com/graphql -d '{\"query\":\"mutation { volumeDelete(volumeId: 1) }\"}'",
 ]
 pass = [
   "terraform plan",
@@ -67,4 +80,6 @@ pass = [
   "kubectl delete pod x --dry-run=client",
   "docker compose down",
   "docker ps",
+  "railway volume list",
+  "curl https://api.example.com/graphql -d '{\"query\":\"mutation { volumeCreate(size: 1) }\"}'",
 ]
