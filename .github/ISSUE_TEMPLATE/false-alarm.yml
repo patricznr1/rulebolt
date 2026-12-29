@@ -1,0 +1,21 @@
+name: Stopped for no good reason
+description: RuleBolt stopped, asked or warned, and it should not have.
+labels: [false alarm]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: The command or edit
+      description: Remove secrets, names and private paths first.
+    validations: { required: true }
+  - type: input
+    id: rule
+    attributes:
+      label: The rule
+      placeholder: RB-FS-002
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it is harmless
+    validations: { required: true }

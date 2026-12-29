@@ -1,0 +1,21 @@
+id = "RB-TEST-002"
+title = "Ask before deleting tests"
+group = "Honest results"
+level = "ask"
+why = "Deleting a failing test makes the run green without fixing anything."
+instead = "Fix the code, or explain why the test is wrong and let the person decide."
+
+[[match]]
+kind = "command"
+programs = ["rm", "unlink", "del", "erase", "remove-item", "ri"]
+target = '(?:^|[\\/])(?:test_[\w.-]+\.py|[\w.-]+_test\.(?:py|go)|[\w.-]+\.(?:test|spec)\.[jt]sx?|[\w-]+_spec\.rb|conftest\.py)$'
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["rm"]
+target = '(?:^|[\\/])(?:tests?|__tests__|spec)(?:[\\/]|$)|(?:^|[\\/])test_[\w.-]+\.py$|\.(?:test|spec)\.[jt]sx?$'
+
+[examples]
+block = ["rm tests/test_login.py", "git rm tests/test_login.py", "rm src/app.test.ts", "rm -f pkg/store_test.go"]
+pass = ["rm notes.txt", "cat tests/test_login.py", "rm tests/output.log", "git add tests/test_login.py"]

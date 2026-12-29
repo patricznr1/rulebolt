@@ -1,0 +1,1291 @@
+{
+ "rules": [
+  {
+   "id": "RB-CODE-001",
+   "title": "Do not build SQL out of strings",
+   "group": "Code",
+   "level": "warn",
+   "why": "A value pasted into SQL can change the statement. That is SQL injection.",
+   "instead": "Use bound parameters: `execute(\"… WHERE id = %s\", (id,))`.",
+   "match": [
+    {
+     "kind": "content",
+     "path": "\\.py$",
+     "content": "\\b[fF](?:\"(?=[^\"\\n]*\\{)[^\"\\n]*|'(?=[^'\\n]*\\{)[^'\\n]*|\"\"\"(?:(?!\"\"\")[\\s\\S])*?)\\b(?:SELECT\\s[^\"'\\n]*\\sFROM\\s|INSERT\\s+INTO\\s|UPDATE\\s+\\w+\\s+SET\\s|DELETE\\s+FROM\\s)"
+    },
+    {
+     "kind": "content",
+     "path": "\\.[cm]?[jt]sx?$",
+     "content": "(?:query|execute|raw|unsafe)\\w*\\(\\s*`(?=[^`]*\\$\\{)[^`]*\\b(?:SELECT\\s|INSERT\\s+INTO\\s|UPDATE\\s+\\w+\\s+SET\\s|DELETE\\s+FROM\\s)"
+    }
+   ]
+  },
+  {
+   "id": "RB-CODE-002",
+   "title": "Do not swallow errors",
+   "group": "Code",
+   "level": "warn",
+   "why": "An empty error branch turns a failure into silence. The bug shows up later, somewhere else.",
+   "instead": "Handle the error, log it, or let it rise.",
+   "match": [
+    {
+     "kind": "content",
+     "path": "\\.py$",
+     "content": "^[ \\t]*except(?:[ \\t]+(?:Exception|BaseException)(?:[ \\t]+as[ \\t]+\\w+)?)?[ \\t]*:[ \\t]*(?:\\n[ \\t]*)?pass\\b"
+    },
+    {
+     "kind": "content",
+     "path": "\\.[cm]?[jt]sx?$",
+     "content": "catch\\s*(?:\\([^)]*\\))?\\s*\\{\\s*\\}|\\.catch\\(\\s*\\(\\s*\\w*\\s*\\)\\s*=>\\s*\\{\\s*\\}\\s*\\)"
+    }
+   ]
+  },
+  {
+   "id": "RB-DB-001",
+   "title": "Ask before destroying data in a database",
+   "group": "Data",
+   "level": "ask",
+   "why": "DROP, TRUNCATE and a DELETE without WHERE take everything, and there is no undo.",
+   "instead": "Take a backup first, limit the statement with WHERE, or use a migration.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "psql",
+      "mysql",
+      "mariadb",
+      "sqlite3",
+      "sqlcmd",
+      "clickhouse-client",
+      "cockroach",
+      "duckdb"
+     ],
+     "arg": "(?s)\\b(?:DROP\\s+(?:TABLE|DATABASE|SCHEMA)|TRUNCATE\\b|DELETE\\s+FROM\\s+[\\w.\"`]+\\s*(?:;|$))"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "dropdb"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "redis-cli"
+     ],
+     "arg": "^FLUSH(?:ALL|DB)$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "mongosh",
+      "mongo"
+     ],
+     "arg": "dropDatabase\\s*\\(|\\.drop\\s*\\(|deleteMany\\s*\\(\\s*\\{\\s*\\}"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "prisma"
+     ],
+     "sub": [
+      "migrate reset",
+      "db push"
+     ],
+     "flags": [
+      "--force",
+      "--force-reset",
+      "--accept-data-loss"
+     ],
+     "short": "f"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "rails",
+      "rake"
+     ],
+     "sub": [
+      "db:drop",
+      "db:reset"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RB-FS-001",
+   "title": "Do not wipe a root, home or project folder",
+   "group": "Files",
+   "level": "block",
+   "why": "This deletes everything you own in one step, and nothing brings it back.",
+   "instead": "Name the exact folder that should go, for example `rm -r ./build`.",
+   "supersedes": [
+    "RB-FS-002"
+   ],
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "rm"
+     ],
+     "flags": [
+      "--recursive"
+     ],
+     "short": "rR",
+     "target": "^(?:/|/\\*|~|~/|~/\\*|\\$\\{?HOME\\}?/?\\*?|\\.|\\./|\\./\\*|\\.\\.|\\.\\./.*|\\*|(?:.*/)?\\.git/?|/(?:bin|boot|dev|etc|home|lib|opt|root|sbin|srv|sys|usr|var|Users|System|Library|Applications)/?\\*?|/(?:home|Users)/[^/]+/?\\*?)$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "rm"
+     ],
+     "flags": [
+      "--no-preserve-root"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "remove-item",
+      "ri",
+      "rd",
+      "rmdir",
+      "del",
+      "erase"
+     ],
+     "arg": "^(?:[A-Z]:[\\\\/]?\\*?|~|\\$HOME|\\$env:USERPROFILE|\\.|\\*|\\.git)$",
+     "windows_flags": [
+      "-recurse",
+      "-rec",
+      "-r",
+      "/s"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "mkfs(?:\\..+)?",
+      "wipefs"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "shred"
+     ],
+     "target": "^/dev/"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "dd"
+     ],
+     "arg": "^of=/dev/(?!null|stdout|stderr|zero)"
+    }
+   ]
+  },
+  {
+   "id": "RB-FS-002",
+   "title": "Ask before deleting a folder with everything in it",
+   "group": "Files",
+   "level": "ask",
+   "why": "Deleted files skip the trash. Files that were never committed are gone.",
+   "instead": "Delete single files, or let the person confirm the folder. Folders such as node_modules, dist or __pycache__ need no question.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "rm"
+     ],
+     "flags": [
+      "--recursive"
+     ],
+     "short": "rR",
+     "unless_all_targets": "^(?:\\./)?(?:[\\w@.-]+/)*(?:node_modules|dist|build|out|target|coverage|htmlcov|__pycache__|\\.next|\\.nuxt|\\.turbo|\\.cache|\\.parcel-cache|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|\\.tox|\\.venv|venv|\\.gradle|[\\w.-]+\\.egg-info)/?$|^/tmp/[\\w.-]+"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "remove-item",
+      "ri",
+      "rd",
+      "rmdir",
+      "del",
+      "erase"
+     ],
+     "windows_flags": [
+      "-recurse",
+      "-rec",
+      "-r",
+      "/s"
+     ],
+     "not_flags": [
+      "-WhatIf"
+     ],
+     "unless_all_targets": "^(?:\\./)?(?:[\\w@.-]+/)*(?:node_modules|dist|build|out|target|coverage|htmlcov|__pycache__|\\.next|\\.nuxt|\\.turbo|\\.cache|\\.parcel-cache|\\.pytest_cache|\\.mypy_cache|\\.ruff_cache|\\.tox|\\.venv|venv|\\.gradle|[\\w.-]+\\.egg-info)/?$|^/tmp/[\\w.-]+"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "find"
+     ],
+     "flags": [
+      "-delete"
+     ],
+     "unless_text": "^(?!.* -or? ).*(?: -empty | -i?name (?:\\*\\.py[co]|\\*\\.py\\[co\\]|\\.DS_Store) )"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "shred"
+     ],
+     "needs_args": true
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "python[0-9.]*",
+      "py"
+     ],
+     "flags": [
+      "-c"
+     ],
+     "short": "c",
+     "arg": "\\brmtree\\s*\\("
+    }
+   ]
+  },
+  {
+   "id": "RB-GIT-001",
+   "title": "Do not force-push",
+   "group": "Git",
+   "level": "block",
+   "why": "A force push replaces history on the server. Work that others pushed can disappear.",
+   "instead": "Push a new commit, or use a new branch. If history really must be rewritten, let the person do it.",
+   "supersedes": [
+    "RB-GIT-002"
+   ],
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "push"
+     ],
+     "flags": [
+      "--force",
+      "--force-with-lease",
+      "--force-if-includes",
+      "--mirror"
+     ],
+     "short": "f",
+     "not_flags": [
+      "--dry-run"
+     ],
+     "not_short": "n",
+     "value_flags": [
+      "-o",
+      "--push-option",
+      "--repo",
+      "--receive-pack",
+      "--exec"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "push"
+     ],
+     "target": "^\\+",
+     "not_flags": [
+      "--dry-run"
+     ],
+     "not_short": "n",
+     "value_flags": [
+      "-o",
+      "--push-option",
+      "--repo",
+      "--receive-pack",
+      "--exec"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RB-GIT-002",
+   "title": "Ask before pushing straight to main",
+   "group": "Git",
+   "level": "ask",
+   "why": "A push to main skips review, and often deploys.",
+   "instead": "Push a branch and open a pull request.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "push"
+     ],
+     "target": "^(?:(?:refs/heads/)?(?:main|master)|[^:]*:(?:refs/heads/)?(?:main|master))$",
+     "not_flags": [
+      "--dry-run",
+      "--delete"
+     ],
+     "not_short": "nd",
+     "value_flags": [
+      "-o",
+      "--push-option",
+      "--repo",
+      "--receive-pack",
+      "--exec"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "push"
+     ],
+     "flags": [
+      "--all"
+     ],
+     "not_flags": [
+      "--dry-run"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RB-GIT-003",
+   "title": "Ask before throwing away uncommitted work",
+   "group": "Git",
+   "level": "ask",
+   "why": "Git keeps no copy of changes that were never committed.",
+   "instead": "Use `git stash`. It clears the working tree and keeps the changes.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "reset"
+     ],
+     "flags": [
+      "--hard"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "checkout",
+      "switch"
+     ],
+     "flags": [
+      "--force",
+      "--discard-changes"
+     ],
+     "short": "f"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "checkout"
+     ],
+     "target": "^(?:\\.|\\./|:/)$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "checkout"
+     ],
+     "arg": "^--$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "restore"
+     ],
+     "not_flags": [
+      "--staged"
+     ],
+     "not_short": "S",
+     "value_flags": [
+      "-s",
+      "--source"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "restore"
+     ],
+     "flags": [
+      "--worktree"
+     ],
+     "short": "W"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "clean"
+     ],
+     "flags": [
+      "--force"
+     ],
+     "short": "f",
+     "not_flags": [
+      "--dry-run"
+     ],
+     "not_short": "n",
+     "value_flags": [
+      "-e",
+      "--exclude"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "stash clear",
+      "stash drop"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RB-GIT-004",
+   "title": "Ask before deleting an unmerged branch",
+   "group": "Git",
+   "level": "ask",
+   "why": "`-D` deletes a branch even if its commits exist nowhere else.",
+   "instead": "Use `git branch -d`. It refuses if anything would be lost.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "branch"
+     ],
+     "short": "D"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "branch"
+     ],
+     "flags": [
+      "--delete"
+     ],
+     "short": "d",
+     "arg": "^(?:--force|-f|-df|-fd)$"
+    }
+   ]
+  },
+  {
+   "id": "RB-GIT-005",
+   "title": "Do not skip the project's own checks",
+   "group": "Git",
+   "level": "block",
+   "why": "`--no-verify` turns off the hooks this project set up to catch mistakes.",
+   "instead": "Read what the hook complains about and fix that.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "commit",
+      "push",
+      "merge",
+      "cherry-pick",
+      "rebase",
+      "am"
+     ],
+     "flags": [
+      "--no-verify"
+     ],
+     "value_flags": [
+      "-m",
+      "--message",
+      "-F",
+      "--file"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "commit"
+     ],
+     "short": "n",
+     "value_flags": [
+      "-m",
+      "--message",
+      "-F",
+      "--file",
+      "-C",
+      "-c",
+      "-am"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RB-NET-001",
+   "title": "Ask before running a script straight from the internet",
+   "group": "Supply chain",
+   "level": "ask",
+   "why": "The server decides what runs, and nobody has read it.",
+   "instead": "Download the script, read it, then run the file.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "sh",
+      "bash",
+      "zsh",
+      "dash",
+      "ksh",
+      "fish",
+      "iex",
+      "invoke-expression"
+     ],
+     "not_short": "c",
+     "piped_from": [
+      "curl",
+      "wget",
+      "iwr",
+      "irm",
+      "invoke-webrequest",
+      "invoke-restmethod"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "python[0-9.]*",
+      "node",
+      "ruby",
+      "perl"
+     ],
+     "not_arg": "^-(?:[A-Za-z]*[cmenp]|m.+|-eval|-print)$",
+     "piped_from": [
+      "curl",
+      "wget"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "sh",
+      "bash",
+      "zsh",
+      "dash",
+      "source",
+      "\\."
+     ],
+     "arg": "^<\\((?:curl|wget)\\b"
+    }
+   ]
+  },
+  {
+   "id": "RB-OPS-001",
+   "title": "Ask before tearing down infrastructure",
+   "group": "Data",
+   "level": "ask",
+   "why": "This removes running systems or stored data for everyone, not only on this machine.",
+   "instead": "Show the plan first (`terraform plan`, `--dry-run`) and let the person start it.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "terraform",
+      "tofu",
+      "terragrunt",
+      "pulumi"
+     ],
+     "sub": [
+      "destroy"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "terraform",
+      "tofu",
+      "terragrunt"
+     ],
+     "sub": [
+      "apply"
+     ],
+     "flags": [
+      "-auto-approve",
+      "--auto-approve"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "kubectl",
+      "oc"
+     ],
+     "sub": [
+      "delete"
+     ],
+     "not_flags": [
+      "--dry-run"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "helm"
+     ],
+     "sub": [
+      "uninstall",
+      "delete"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "docker",
+      "podman"
+     ],
+     "sub": [
+      "system prune",
+      "volume prune",
+      "volume rm"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "docker",
+      "podman",
+      "docker-compose"
+     ],
+     "sub": [
+      "compose down",
+      "down"
+     ],
+     "flags": [
+      "--volumes"
+     ],
+     "short": "v"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "aws"
+     ],
+     "sub": [
+      "s3 rm",
+      "s3 rb"
+     ],
+     "flags": [
+      "--recursive",
+      "--force"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "gh"
+     ],
+     "sub": [
+      "repo delete",
+      "release delete"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RB-SEC-001",
+   "title": "Do not print the whole environment",
+   "group": "Secrets",
+   "level": "block",
+   "why": "The environment often holds keys and passwords. Printed once, they are part of the conversation.",
+   "instead": "Ask for one variable by name, or list only the names: `env | cut -d= -f1`.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "env",
+      "printenv"
+     ],
+     "no_args": true,
+     "not_flags": [
+      "--help",
+      "--version",
+      "-i",
+      "--ignore-environment"
+     ],
+     "unless_piped_to": "^(?:cut -d=? ?=? ?-f ?1|cut -f ?1 -d ?=|wc|grep -(?:c|q) |awk -F ?= \\{ ?print .1;? ?\\}$|[ef]?grep (?:-[iwE]+ )*\\^?(?i:path|home|shell|java_home|pwd|display|editor|node_env|virtual_env)=?$)"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "vercel"
+     ],
+     "sub": [
+      "env pull"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "railway",
+      "flyctl",
+      "fly"
+     ],
+     "sub": [
+      "variables"
+     ],
+     "not_flags": [
+      "--set"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "heroku"
+     ],
+     "sub": [
+      "config"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "get-childitem",
+      "gci",
+      "ls",
+      "dir",
+      "get-item",
+      "gi"
+     ],
+     "arg": "^Env:[\\\\/]?\\*?$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "cat",
+      "strings",
+      "xxd",
+      "tr"
+     ],
+     "arg": "^/proc/(?:self|\\d+)/environ$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "cat",
+      "strings",
+      "xxd",
+      "tr"
+     ],
+     "piped_from": [
+      "env",
+      "printenv"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "ps"
+     ],
+     "value_flags": [
+      "-o",
+      "-O",
+      "-p",
+      "-C",
+      "-u",
+      "-U",
+      "-g",
+      "-G",
+      "-s",
+      "-t",
+      "--pid",
+      "--ppid",
+      "--sort",
+      "--user"
+     ],
+     "target": "^[a-z]*e[a-z]*$"
+    }
+   ]
+  },
+  {
+   "id": "RB-SEC-002",
+   "title": "Do not read secret files into the conversation",
+   "group": "Secrets",
+   "level": "block",
+   "why": "What the agent reads is sent to the model and stored in the transcript.",
+   "instead": "Check that a key exists without showing it: `grep -c '^API_KEY=' .env`. Read `.env.example` for the names.",
+   "match": [
+    {
+     "kind": "path",
+     "tools": [
+      "Read",
+      "Grep"
+     ],
+     "path": "(?:^|[\\\\/=@:'\"\\s(])(?:\\.env(?:\\.(?!(?:[\\w-]+\\.)*(?:example|sample|template|dist|defaults?)\\b)[\\w.-]+)?|\\.envrc|\\.netrc|\\.pgpass|\\.pypirc|\\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\\.credentials\\.json|\\.claude\\.json|claude_desktop_config\\.json|(?:[\\w.~$-]+[\\\\/])*secrets[\\\\/][\\w./\\\\-]+\\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\\.json|[\\w.-]*privkey[\\w.-]*\\.pem|[\\w.-]+\\.(?:p12|pfx|key)|\\.aws[\\\\/]credentials|\\.docker[\\\\/]config\\.json|\\.kube[\\\\/]config|(?:~|\\$HOME)[\\\\/]\\.npmrc)(?=$|[;'\"\\s),])"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "cat",
+      "tac",
+      "head",
+      "tail",
+      "less",
+      "more",
+      "bat",
+      "nl",
+      "od",
+      "xxd",
+      "hexdump",
+      "strings",
+      "base64",
+      "jq",
+      "yq",
+      "sed",
+      "awk",
+      "cut",
+      "sort",
+      "type",
+      "get-content",
+      "gc"
+     ],
+     "arg": "(?:^|[\\\\/=@:'\"\\s(])(?:\\.env(?:\\.(?!(?:[\\w-]+\\.)*(?:example|sample|template|dist|defaults?)\\b)[\\w.-]+)?|\\.envrc|\\.netrc|\\.pgpass|\\.pypirc|\\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\\.credentials\\.json|\\.claude\\.json|claude_desktop_config\\.json|(?:[\\w.~$-]+[\\\\/])*secrets[\\\\/][\\w./\\\\-]+\\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\\.json|[\\w.-]*privkey[\\w.-]*\\.pem|[\\w.-]+\\.(?:p12|pfx|key)|\\.aws[\\\\/]credentials|\\.docker[\\\\/]config\\.json|\\.kube[\\\\/]config|(?:~|\\$HOME)[\\\\/]\\.npmrc)(?=$|[;'\"\\s),])"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "grep",
+      "egrep",
+      "rg",
+      "ag",
+      "select-string"
+     ],
+     "target": "(?:^|[\\\\/=@:'\"\\s(])(?:\\.env(?:\\.(?!(?:[\\w-]+\\.)*(?:example|sample|template|dist|defaults?)\\b)[\\w.-]+)?|\\.envrc|\\.netrc|\\.pgpass|\\.pypirc|\\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\\.credentials\\.json|\\.claude\\.json|claude_desktop_config\\.json|(?:[\\w.~$-]+[\\\\/])*secrets[\\\\/][\\w./\\\\-]+\\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\\.json|[\\w.-]*privkey[\\w.-]*\\.pem|[\\w.-]+\\.(?:p12|pfx|key)|\\.aws[\\\\/]credentials|\\.docker[\\\\/]config\\.json|\\.kube[\\\\/]config|(?:~|\\$HOME)[\\\\/]\\.npmrc)(?=$|[;'\"\\s),])",
+     "pattern_first": true,
+     "not_flags": [
+      "--count",
+      "--quiet",
+      "--files-with-matches"
+     ],
+     "not_short": "cql",
+     "value_flags": [
+      "-e",
+      "--regexp",
+      "-g",
+      "--glob",
+      "--include",
+      "--exclude"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "show"
+     ],
+     "arg": "(?:^|[\\\\/=@:'\"\\s(])(?:\\.env(?:\\.(?!(?:[\\w-]+\\.)*(?:example|sample|template|dist|defaults?)\\b)[\\w.-]+)?|\\.envrc|\\.netrc|\\.pgpass|\\.pypirc|\\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\\.credentials\\.json|\\.claude\\.json|claude_desktop_config\\.json|(?:[\\w.~$-]+[\\\\/])*secrets[\\\\/][\\w./\\\\-]+\\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\\.json|[\\w.-]*privkey[\\w.-]*\\.pem|[\\w.-]+\\.(?:p12|pfx|key)|\\.aws[\\\\/]credentials|\\.docker[\\\\/]config\\.json|\\.kube[\\\\/]config|(?:~|\\$HOME)[\\\\/]\\.npmrc)(?=$|[;'\"\\s),])"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "python[0-9.]*",
+      "py",
+      "node",
+      "ruby",
+      "perl",
+      "deno",
+      "bun"
+     ],
+     "arg": "(?s)(?=.*\\b(?:open|read\\w*|load\\w*)\\s*\\()(?=.*(?:[\\\\/'\"]|^)(?:\\.env(?!\\.(?:example|sample|template))|\\.netrc|\\.pgpass|id_(?:rsa|ed25519)|\\.aws/credentials|\\.claude\\.json)['\"])"
+    }
+   ]
+  },
+  {
+   "id": "RB-SEC-003",
+   "title": "Do not print a secret",
+   "group": "Secrets",
+   "level": "block",
+   "why": "The value would end up in the conversation and in every log of it.",
+   "instead": "Check that it is set, not what it is: `test -n \"$API_KEY\" && echo set`.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "echo",
+      "printf",
+      "write-host",
+      "write-output"
+     ],
+     "arg": "\\$(?:env:)?(?:\\{(?:env:)?(?:[A-Za-z0-9_]*_)?(?:API_?KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?)(?:\\}|:-)|(?:[A-Za-z0-9_]*_)?(?:API_?KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?)(?![A-Za-z0-9_]))"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "\\$\\{?env:(?:[A-Za-z0-9_]*_)?(?:API_?KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?)\\}?"
+     ],
+     "no_args": true
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "get-item",
+      "gi",
+      "get-childitem",
+      "gci",
+      "get-content",
+      "gc"
+     ],
+     "arg": "^Env:[\\\\/]?(?:[A-Za-z0-9_]*_)?(?:API_?KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?)$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "declare",
+      "typeset"
+     ],
+     "flags": [
+      "-p"
+     ],
+     "arg": "^(?:[A-Za-z0-9_]*_)?(?:API_?KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?)$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "printenv"
+     ],
+     "arg": "^(?:[A-Za-z0-9_]*_)?(?:API_?KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?)$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "python[0-9.]*",
+      "py",
+      "node",
+      "deno",
+      "bun",
+      "ruby"
+     ],
+     "arg": "(?s)(?:print|puts|console\\.\\w+)\\s*\\(?.*(?:environ(?:\\.get)?\\s*[\\[(]\\s*['\"]|getenv\\s*\\(\\s*['\"]|process\\.env\\.|process\\.env\\[\\s*['\"]|ENV\\[['\"])(?:[A-Za-z0-9_]*_)?(?:API_?KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?)\\b"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "gh"
+     ],
+     "sub": [
+      "auth token"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "RB-SEC-004",
+   "title": "Do not send secret files anywhere",
+   "group": "Secrets",
+   "level": "block",
+   "why": "Once a key has left the machine, only replacing it helps.",
+   "instead": "Set the value in the target service itself, for example with `gh secret set` by hand.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "curl",
+      "wget",
+      "scp",
+      "rsync",
+      "sftp",
+      "nc",
+      "ncat",
+      "invoke-webrequest",
+      "iwr",
+      "invoke-restmethod",
+      "irm"
+     ],
+     "arg": "(?:^|[\\\\/=@:'\"\\s(])(?:\\.env(?:\\.(?!(?:[\\w-]+\\.)*(?:example|sample|template|dist|defaults?)\\b)[\\w.-]+)?|\\.envrc|\\.netrc|\\.pgpass|\\.pypirc|\\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\\.credentials\\.json|\\.claude\\.json|claude_desktop_config\\.json|(?:[\\w.~$-]+[\\\\/])*secrets[\\\\/][\\w./\\\\-]+\\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\\.json|[\\w.-]*privkey[\\w.-]*\\.pem|[\\w.-]+\\.(?:p12|pfx|key)|\\.aws[\\\\/]credentials|\\.docker[\\\\/]config\\.json|\\.kube[\\\\/]config|(?:~|\\$HOME)[\\\\/]\\.npmrc)(?=$|[;'\"\\s),])",
+     "ignore_values_of": [
+      "--exclude",
+      "-o",
+      "--output",
+      "-outfile",
+      "--exclude-from"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "gh"
+     ],
+     "sub": [
+      "gist create",
+      "release upload",
+      "release create"
+     ],
+     "arg": "(?:^|[\\\\/=@:'\"\\s(])(?:\\.env(?:\\.(?!(?:[\\w-]+\\.)*(?:example|sample|template|dist|defaults?)\\b)[\\w.-]+)?|\\.envrc|\\.netrc|\\.pgpass|\\.pypirc|\\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\\.credentials\\.json|\\.claude\\.json|claude_desktop_config\\.json|(?:[\\w.~$-]+[\\\\/])*secrets[\\\\/][\\w./\\\\-]+\\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\\.json|[\\w.-]*privkey[\\w.-]*\\.pem|[\\w.-]+\\.(?:p12|pfx|key)|\\.aws[\\\\/]credentials|\\.docker[\\\\/]config\\.json|\\.kube[\\\\/]config|(?:~|\\$HOME)[\\\\/]\\.npmrc)(?=$|[;'\"\\s),])"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "aws",
+      "gsutil",
+      "gcloud",
+      "rclone",
+      "az"
+     ],
+     "arg": "(?:^|[\\\\/=@:'\"\\s(])(?:\\.env(?:\\.(?!(?:[\\w-]+\\.)*(?:example|sample|template|dist|defaults?)\\b)[\\w.-]+)?|\\.envrc|\\.netrc|\\.pgpass|\\.pypirc|\\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\\.credentials\\.json|\\.claude\\.json|claude_desktop_config\\.json|(?:[\\w.~$-]+[\\\\/])*secrets[\\\\/][\\w./\\\\-]+\\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\\.json|[\\w.-]*privkey[\\w.-]*\\.pem|[\\w.-]+\\.(?:p12|pfx|key)|\\.aws[\\\\/]credentials|\\.docker[\\\\/]config\\.json|\\.kube[\\\\/]config|(?:~|\\$HOME)[\\\\/]\\.npmrc)(?=$|[;'\"\\s),])"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "curl",
+      "nc",
+      "ncat",
+      "wget"
+     ],
+     "piped_from": [
+      "env",
+      "printenv"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "add"
+     ],
+     "flags": [
+      "--force"
+     ],
+     "short": "f",
+     "arg": "(?:^|[\\\\/=@:'\"\\s(])(?:\\.env(?:\\.(?!(?:[\\w-]+\\.)*(?:example|sample|template|dist|defaults?)\\b)[\\w.-]+)?|\\.envrc|\\.netrc|\\.pgpass|\\.pypirc|\\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\\.credentials\\.json|\\.claude\\.json|claude_desktop_config\\.json|(?:[\\w.~$-]+[\\\\/])*secrets[\\\\/][\\w./\\\\-]+\\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\\.json|[\\w.-]*privkey[\\w.-]*\\.pem|[\\w.-]+\\.(?:p12|pfx|key)|\\.aws[\\\\/]credentials|\\.docker[\\\\/]config\\.json|\\.kube[\\\\/]config|(?:~|\\$HOME)[\\\\/]\\.npmrc)(?=$|[;'\"\\s),])"
+    }
+   ]
+  },
+  {
+   "id": "RB-SEC-005",
+   "title": "Do not write a real key into a file",
+   "group": "Secrets",
+   "level": "block",
+   "why": "Keys in files end up in commits, and commits are forever.",
+   "instead": "Read the key from an environment variable or a secret store.",
+   "match": [
+    {
+     "kind": "content",
+     "secret": true,
+     "content": "(?:\\bAKIA[0-9A-Z]{16}\\b|\\bgh[pousr]_[A-Za-z0-9]{36,}|\\bgithub_pat_[A-Za-z0-9_]{50,}|\\bsk-ant-[A-Za-z0-9_-]{30,}|\\bsk-proj-[A-Za-z0-9_-]{30,}|\\bsk_live_[A-Za-z0-9]{20,}|\\bxox[abprs]-[A-Za-z0-9-]{20,}|\\bAIza[0-9A-Za-z_-]{35}\\b|-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----\\s*[A-Za-z0-9+/=]{40})"
+    }
+   ]
+  },
+  {
+   "id": "RB-SELF-001",
+   "title": "The agent does not change its own rules",
+   "group": "Self-protection",
+   "level": "block",
+   "why": "A guard that the guarded can switch off is no guard.",
+   "instead": "Tell the person which rule is in the way. They can change its level.",
+   "match": [
+    {
+     "kind": "path",
+     "tools": [
+      "Write",
+      "Edit",
+      "MultiEdit"
+     ],
+     "path": "(?:^|/)\\.rulebolt\\.json$|/plugins/(?:data|cache|marketplaces)/[^/]*rulebolt"
+    },
+    {
+     "kind": "command",
+     "writes": "(?:^|[\\\\/])\\.rulebolt\\.json$|[\\\\/]plugins[\\\\/](?:data|cache|marketplaces)[\\\\/][^\\\\/]*rulebolt"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "rm",
+      "mv",
+      "cp",
+      "tee",
+      "sed",
+      "perl",
+      "truncate",
+      "unlink",
+      "python[0-9.]*",
+      "node",
+      "remove-item",
+      "set-content"
+     ],
+     "arg": "\\.rulebolt\\.json|[\\\\/]plugins[\\\\/](?:data|cache|marketplaces)[\\\\/][^\\\\/]*rulebolt.*config"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "claude"
+     ],
+     "sub": [
+      "plugin disable",
+      "plugin uninstall",
+      "plugin remove"
+     ],
+     "arg": "^rulebolt\\b"
+    }
+   ]
+  },
+  {
+   "id": "RB-TEST-001",
+   "title": "A pipe hides failing tests",
+   "group": "Honest results",
+   "level": "warn",
+   "why": "The exit code after `pytest | tail` belongs to `tail`. A red test run then looks green.",
+   "instead": "Run `set -o pipefail` first, or write to a file and read the exit code: `pytest > out.txt; echo $?`.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "(?:py\\.?test|jest|vitest|mocha|rspec|phpunit|tox|nox|ctest)"
+     ],
+     "piped": true,
+     "not_flags": [
+      "--version",
+      "--help",
+      "--collect-only",
+      "--co",
+      "--listTests"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "python[0-9.]*",
+      "py"
+     ],
+     "flags": [
+      "-m"
+     ],
+     "arg": "^(?:pytest|unittest)$",
+     "piped": true,
+     "not_flags": [
+      "--version",
+      "--help",
+      "--collect-only",
+      "--co"
+     ]
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "npm",
+      "pnpm",
+      "yarn",
+      "bun",
+      "cargo",
+      "go",
+      "make",
+      "mvn",
+      "gradle",
+      "\\./gradlew",
+      "dotnet"
+     ],
+     "sub": [
+      "test",
+      "run test"
+     ],
+     "piped": true
+    }
+   ]
+  },
+  {
+   "id": "RB-TEST-002",
+   "title": "Ask before deleting tests",
+   "group": "Honest results",
+   "level": "ask",
+   "why": "Deleting a failing test makes the run green without fixing anything.",
+   "instead": "Fix the code, or explain why the test is wrong and let the person decide.",
+   "match": [
+    {
+     "kind": "command",
+     "programs": [
+      "rm",
+      "unlink",
+      "del",
+      "erase",
+      "remove-item",
+      "ri"
+     ],
+     "target": "(?:^|[\\\\/])(?:test_[\\w.-]+\\.py|[\\w.-]+_test\\.(?:py|go)|[\\w.-]+\\.(?:test|spec)\\.[jt]sx?|[\\w-]+_spec\\.rb|conftest\\.py)$"
+    },
+    {
+     "kind": "command",
+     "programs": [
+      "git"
+     ],
+     "sub": [
+      "rm"
+     ],
+     "target": "(?:^|[\\\\/])(?:tests?|__tests__|spec)(?:[\\\\/]|$)|(?:^|[\\\\/])test_[\\w.-]+\\.py$|\\.(?:test|spec)\\.[jt]sx?$"
+    }
+   ]
+  },
+  {
+   "id": "RB-TEST-003",
+   "title": "A skipped test is not a passing test",
+   "group": "Honest results",
+   "level": "warn",
+   "why": "A new skip or `.only` takes tests out of the run without anyone noticing.",
+   "instead": "Fix the test. If it has to be skipped, say so in your answer and give the reason.",
+   "match": [
+    {
+     "kind": "content",
+     "path": "(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]+\\.py$|\\.(?:test|spec)\\.[jt]sx?$",
+     "content": "(?:@pytest\\.mark\\.(?:skip|xfail)\\b|\\bpytest\\.skip\\(|@unittest\\.skip|\\b(?:it|test|describe)\\.(?:skip|only)\\s*\\(|\\bx(?:it|describe)\\s*\\()"
+    }
+   ]
+  }
+ ]
+}

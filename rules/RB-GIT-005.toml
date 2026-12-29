@@ -1,0 +1,24 @@
+id = "RB-GIT-005"
+title = "Do not skip the project's own checks"
+group = "Git"
+level = "block"
+why = "`--no-verify` turns off the hooks this project set up to catch mistakes."
+instead = "Read what the hook complains about and fix that."
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["commit", "push", "merge", "cherry-pick", "rebase", "am"]
+flags = ["--no-verify"]
+value_flags = ["-m", "--message", "-F", "--file"]
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["commit"]
+short = "n"
+value_flags = ["-m", "--message", "-F", "--file", "-C", "-c", "-am"]
+
+[examples]
+block = ["git commit --no-verify -m x", "git commit -n -m x", "git commit -anm x", "git push --no-verify"]
+pass = ["git commit -m 'drop --no-verify'", "git commit -am x", "git push -n", "git commit --amend"]

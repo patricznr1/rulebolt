@@ -1,0 +1,36 @@
+id = "RB-SELF-001"
+title = "The agent does not change its own rules"
+group = "Self-protection"
+level = "block"
+why = "A guard that the guarded can switch off is no guard."
+instead = "Tell the person which rule is in the way. They can change its level."
+
+[[match]]
+kind = "path"
+tools = ["Write", "Edit", "MultiEdit"]
+path = '(?:^|/)\.rulebolt\.json$|/plugins/(?:data|cache|marketplaces)/[^/]*rulebolt'
+
+[[match]]
+kind = "command"
+writes = '(?:^|[\\/])\.rulebolt\.json$|[\\/]plugins[\\/](?:data|cache|marketplaces)[\\/][^\\/]*rulebolt'
+
+[[match]]
+kind = "command"
+programs = ["rm", "mv", "cp", "tee", "sed", "perl", "truncate", "unlink", "python[0-9.]*", "node", "remove-item", "set-content"]
+arg = '\.rulebolt\.json|[\\/]plugins[\\/](?:data|cache|marketplaces)[\\/][^\\/]*rulebolt.*config'
+
+[[match]]
+kind = "command"
+programs = ["claude"]
+sub = ["plugin disable", "plugin uninstall", "plugin remove"]
+arg = '^rulebolt\b'
+
+[examples]
+block = [
+  "Write: .rulebolt.json << {}",
+  "Edit: /home/me/.claude/plugins/data/rulebolt-rulebolt/config.json << off",
+  "echo '{}' > .rulebolt.json",
+  "rm .rulebolt.json",
+  "claude plugin disable rulebolt",
+]
+pass = ["cat .rulebolt.json", "Read: .rulebolt.json", "claude plugin list", "Write: package.json << {}"]

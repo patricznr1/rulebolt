@@ -1,0 +1,13 @@
+{
+  "name": "rulebolt",
+  "owner": { "name": "Patric Zeller", "url": "https://github.com/patricznr1" },
+  "description": "RuleBolt: rules for coding agents that are enforced, not suggested.",
+  "plugins": [
+    {
+      "name": "rulebolt",
+      "source": "./",
+      "description": "Stops force pushes, leaked secrets, lost work and fake green tests before they happen.",
+      "category": "security"
+    }
+  ]
+}

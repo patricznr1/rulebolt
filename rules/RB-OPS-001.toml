@@ -1,0 +1,70 @@
+id = "RB-OPS-001"
+title = "Ask before tearing down infrastructure"
+group = "Data"
+level = "ask"
+why = "This removes running systems or stored data for everyone, not only on this machine."
+instead = "Show the plan first (`terraform plan`, `--dry-run`) and let the person start it."
+
+[[match]]
+kind = "command"
+programs = ["terraform", "tofu", "terragrunt", "pulumi"]
+sub = ["destroy"]
+
+[[match]]
+kind = "command"
+programs = ["terraform", "tofu", "terragrunt"]
+sub = ["apply"]
+flags = ["-auto-approve", "--auto-approve"]
+
+[[match]]
+kind = "command"
+programs = ["kubectl", "oc"]
+sub = ["delete"]
+not_flags = ["--dry-run"]
+
+[[match]]
+kind = "command"
+programs = ["helm"]
+sub = ["uninstall", "delete"]
+
+[[match]]
+kind = "command"
+programs = ["docker", "podman"]
+sub = ["system prune", "volume prune", "volume rm"]
+
+[[match]]
+kind = "command"
+programs = ["docker", "podman", "docker-compose"]
+sub = ["compose down", "down"]
+flags = ["--volumes"]
+short = "v"
+
+[[match]]
+kind = "command"
+programs = ["aws"]
+sub = ["s3 rm", "s3 rb"]
+flags = ["--recursive", "--force"]
+
+[[match]]
+kind = "command"
+programs = ["gh"]
+sub = ["repo delete", "release delete"]
+
+[examples]
+block = [
+  "terraform destroy",
+  "terraform apply -auto-approve",
+  "kubectl delete namespace prod",
+  "docker compose down -v",
+  "docker system prune -af",
+  "aws s3 rm s3://bucket --recursive",
+  "gh repo delete me/app --yes",
+]
+pass = [
+  "terraform plan",
+  "terraform apply",
+  "kubectl get pods",
+  "kubectl delete pod x --dry-run=client",
+  "docker compose down",
+  "docker ps",
+]

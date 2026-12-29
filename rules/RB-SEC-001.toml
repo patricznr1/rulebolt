@@ -1,0 +1,80 @@
+id = "RB-SEC-001"
+title = "Do not print the whole environment"
+group = "Secrets"
+level = "block"
+why = "The environment often holds keys and passwords. Printed once, they are part of the conversation."
+instead = "Ask for one variable by name, or list only the names: `env | cut -d= -f1`."
+
+[[match]]
+kind = "command"
+programs = ["env", "printenv"]
+no_args = true
+not_flags = ["--help", "--version", "-i", "--ignore-environment"]
+unless_piped_to = '^(?:cut -d=? ?=? ?-f ?1|cut -f ?1 -d ?=|wc|grep -(?:c|q) |awk -F ?= \{ ?print .1;? ?\}$|[ef]?grep (?:-[iwE]+ )*\^?(?i:path|home|shell|java_home|pwd|display|editor|node_env|virtual_env)=?$)'
+
+[[match]]
+kind = "command"
+programs = ["vercel"]
+sub = ["env pull"]
+
+[[match]]
+kind = "command"
+programs = ["railway", "flyctl", "fly"]
+sub = ["variables"]
+not_flags = ["--set"]
+
+[[match]]
+kind = "command"
+programs = ["heroku"]
+sub = ["config"]
+
+[[match]]
+kind = "command"
+programs = ["get-childitem", "gci", "ls", "dir", "get-item", "gi"]
+arg = '^Env:[\\/]?\*?$'
+
+[[match]]
+kind = "command"
+programs = ["cat", "strings", "xxd", "tr"]
+arg = '^/proc/(?:self|\d+)/environ$'
+
+[[match]]
+kind = "command"
+programs = ["cat", "strings", "xxd", "tr"]
+piped_from = ["env", "printenv"]
+
+[[match]]
+kind = "command"
+programs = ["ps"]
+value_flags = ["-o", "-O", "-p", "-C", "-u", "-U", "-g", "-G", "-s", "-t", "--pid", "--ppid", "--sort", "--user"]
+target = '^[a-z]*e[a-z]*$'
+
+[examples]
+block = [
+  "env",
+  "printenv",
+  "env | sort",
+  "sudo env",
+  "ps auxe",
+  "env | grep -i aws",
+  "env | grep -o 'KEY=.*'",
+  "FOO=1 env",
+  "vercel env pull",
+  "cat /proc/self/environ",
+  "PowerShell: Get-ChildItem Env:",
+]
+pass = [
+  "env FOO=1 ./run.sh",
+  "printenv PATH",
+  "env | cut -d= -f1",
+  "env | wc -l",
+  "echo env",
+  "python -m venv env",
+  "ls env",
+  "ps aux",
+  "ps -ef",
+  "ps -o sess --no-heading --pid 21709",
+  "env -i",
+  "env | grep ^PATH",
+  "env | awk -F= '{print $1}'",
+]

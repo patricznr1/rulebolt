@@ -1,0 +1,11 @@
+
+# Patterns that several rules use. `{name}` in a rule is replaced by the pattern.
+
+# Files whose content is a secret. Templates such as `.env.example` are not.
+secret_file = '''(?:^|[\\/=@:'"\s(])(?:\.env(?:\.(?!(?:[\w-]+\.)*(?:example|sample|template|dist|defaults?)\b)[\w.-]+)?|\.envrc|\.netrc|\.pgpass|\.pypirc|\.git-credentials|id_(?:rsa|dsa|ecdsa|ed25519)|\.credentials\.json|\.claude\.json|claude_desktop_config\.json|(?:[\w.~$-]+[\\/])*secrets[\\/][\w./\\-]+\.(?:env|json|ya?ml|txt|pem)|application_default_credentials\.json|[\w.-]*privkey[\w.-]*\.pem|[\w.-]+\.(?:p12|pfx|key)|\.aws[\\/]credentials|\.docker[\\/]config\.json|\.kube[\\/]config|(?:~|\$HOME)[\\/]\.npmrc)(?=$|[;'"\s),])'''# Variable names that hold a secret.
+secret_name = '(?:[A-Za-z0-9_]*_)?(?:API_?KEY|ACCESS_KEY|SECRET_KEY|PRIVATE_KEY|SECRET|TOKEN|PASSWORD|PASSWD|CREDENTIALS?)'
+
+# Folders that a build or an install creates again.
+rebuildable = '^(?:\./)?(?:[\w@.-]+/)*(?:node_modules|dist|build|out|target|coverage|htmlcov|__pycache__|\.next|\.nuxt|\.turbo|\.cache|\.parcel-cache|\.pytest_cache|\.mypy_cache|\.ruff_cache|\.tox|\.venv|venv|\.gradle|[\w.-]+\.egg-info)/?$|^/tmp/[\w.-]+'
+
+test_runner = '(?:py\.?test|jest|vitest|mocha|rspec|phpunit|tox|nox|ctest)'

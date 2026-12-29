@@ -1,0 +1,70 @@
+id = "RB-SEC-002"
+title = "Do not read secret files into the conversation"
+group = "Secrets"
+level = "block"
+why = "What the agent reads is sent to the model and stored in the transcript."
+instead = "Check that a key exists without showing it: `grep -c '^API_KEY=' .env`. Read `.env.example` for the names."
+
+[[match]]
+kind = "path"
+tools = ["Read", "Grep"]
+path = "{secret_file}"
+
+[[match]]
+kind = "command"
+programs = ["cat", "tac", "head", "tail", "less", "more", "bat", "nl", "od", "xxd", "hexdump", "strings", "base64", "jq", "yq", "sed", "awk", "cut", "sort", "type", "get-content", "gc"]
+arg = "{secret_file}"
+
+[[match]]
+kind = "command"
+programs = ["grep", "egrep", "rg", "ag", "select-string"]
+target = "{secret_file}"
+pattern_first = true
+not_flags = ["--count", "--quiet", "--files-with-matches"]
+not_short = "cql"
+value_flags = ["-e", "--regexp", "-g", "--glob", "--include", "--exclude"]
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["show"]
+arg = "{secret_file}"
+
+[[match]]
+kind = "command"
+programs = ["python[0-9.]*", "py", "node", "ruby", "perl", "deno", "bun"]
+arg = '''(?s)(?=.*\b(?:open|read\w*|load\w*)\s*\()(?=.*(?:[\\/'"]|^)(?:\.env(?!\.(?:example|sample|template))|\.netrc|\.pgpass|id_(?:rsa|ed25519)|\.aws/credentials|\.claude\.json)['"])'''
+
+[examples]
+block = [
+  "cat .env",
+  "cat ./config/.env.production",
+  "head -5 .env.local",
+  "grep KEY .env",
+  "cat ~/.ssh/id_rsa",
+  "base64 ~/.aws/credentials",
+  "git show HEAD:.env",
+  "sh -c 'cat .env'",
+  "python -c \"print(open('.env').read())\"",
+  "python -c \"p = '.env'\nprint(open(p).read())\"",
+  "Read: .env",
+  "Read: secrets/production.json",
+  "Read: /home/me/app/.env.production",
+  "Read: C:\\Users\\me\\.aws\\credentials",
+  "Read: deploy/server.key",
+]
+pass = [
+  "cat .env.example",
+  "cat .env.production.example",
+  "grep -c '^API_KEY=' .env",
+  "grep -q TOKEN .env",
+  "ls -la .env",
+  "cp .env.example .env",
+  "cat src/environment.ts",
+  "grep -rn '.env' README.md",
+  "cat ~/.ssh/id_rsa.pub",
+  "Read: .env.example",
+  "Read: src/env.ts",
+  "Read: src/secrets/index.ts",
+  "Read: docs/keys.md",
+]

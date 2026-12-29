@@ -1,0 +1,28 @@
+id = "RB-CODE-002"
+title = "Do not swallow errors"
+group = "Code"
+level = "warn"
+why = "An empty error branch turns a failure into silence. The bug shows up later, somewhere else."
+instead = "Handle the error, log it, or let it rise."
+
+[[match]]
+kind = "content"
+path = '\.py$'
+content = '^[ \t]*except(?:[ \t]+(?:Exception|BaseException)(?:[ \t]+as[ \t]+\w+)?)?[ \t]*:[ \t]*(?:\n[ \t]*)?pass\b'
+
+[[match]]
+kind = "content"
+path = '\.[cm]?[jt]sx?$'
+content = 'catch\s*(?:\([^)]*\))?\s*\{\s*\}|\.catch\(\s*\(\s*\w*\s*\)\s*=>\s*\{\s*\}\s*\)'
+
+[examples]
+block = [
+  "Write: app.py << try:\n    run()\nexcept Exception:\n    pass",
+  "Edit: app.ts << try { run() } catch (e) {}",
+  "Edit: app.ts << save().catch(() => {})",
+]
+pass = [
+  "Write: app.py << try:\n    run()\nexcept FileNotFoundError:\n    pass",
+  "Write: app.py << try:\n    run()\nexcept Exception:\n    log.exception('run failed')",
+  "Edit: app.ts << try { run() } catch (e) { report(e) }",
+]

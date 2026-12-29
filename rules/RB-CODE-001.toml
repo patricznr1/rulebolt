@@ -1,0 +1,28 @@
+id = "RB-CODE-001"
+title = "Do not build SQL out of strings"
+group = "Code"
+level = "warn"
+why = "A value pasted into SQL can change the statement. That is SQL injection."
+instead = "Use bound parameters: `execute(\"… WHERE id = %s\", (id,))`."
+
+[[match]]
+kind = "content"
+path = '\.py$'
+content = '''\b[fF](?:"(?=[^"\n]*\{)[^"\n]*|'(?=[^'\n]*\{)[^'\n]*|"""(?:(?!""")[\s\S])*?)\b(?:SELECT\s[^"'\n]*\sFROM\s|INSERT\s+INTO\s|UPDATE\s+\w+\s+SET\s|DELETE\s+FROM\s)'''
+
+[[match]]
+kind = "content"
+path = '\.[cm]?[jt]sx?$'
+content = '''(?:query|execute|raw|unsafe)\w*\(\s*`(?=[^`]*\$\{)[^`]*\b(?:SELECT\s|INSERT\s+INTO\s|UPDATE\s+\w+\s+SET\s|DELETE\s+FROM\s)'''
+
+[examples]
+block = [
+  "Write: app.py << q = f\"SELECT * FROM users WHERE id = {uid}\"",
+  "Edit: app.py << cur.execute(f'DELETE FROM users WHERE id = {uid}')",
+  "Write: db.ts << await db.query(`SELECT * FROM users WHERE id = ${id}`)",
+]
+pass = [
+  "Write: app.py << cur.execute(\"SELECT * FROM users WHERE id = %s\", (uid,))",
+  "Write: app.py << print(f\"loaded {n} rows from users\")",
+  "Write: db.ts << await sql`SELECT * FROM users WHERE id = ${id}`",
+]

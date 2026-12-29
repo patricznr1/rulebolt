@@ -1,0 +1,46 @@
+id = "RB-GIT-001"
+title = "Do not force-push"
+group = "Git"
+level = "block"
+why = "A force push replaces history on the server. Work that others pushed can disappear."
+instead = "Push a new commit, or use a new branch. If history really must be rewritten, let the person do it."
+supersedes = ["RB-GIT-002"]
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["push"]
+flags = ["--force", "--force-with-lease", "--force-if-includes", "--mirror"]
+short = "f"
+not_flags = ["--dry-run"]
+not_short = "n"
+value_flags = ["-o", "--push-option", "--repo", "--receive-pack", "--exec"]
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["push"]
+target = '^\+'
+not_flags = ["--dry-run"]
+not_short = "n"
+value_flags = ["-o", "--push-option", "--repo", "--receive-pack", "--exec"]
+
+[examples]
+block = [
+  "git push --force",
+  "git push -f origin main",
+  "git push -uf origin feature",
+  "git push --force-with-lease origin feature",
+  "git push origin +main",
+  "git -C repo push --force",
+  "git add . && git commit -m x && git push -f",
+  "git push --mirror backup",
+]
+pass = [
+  "git push",
+  "git push -u origin feature",
+  "git push --force --dry-run",
+  "git push --follow-tags",
+  "git commit -m 'never push --force'",
+  "git log --grep=force",
+]

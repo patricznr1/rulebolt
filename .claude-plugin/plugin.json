@@ -1,0 +1,11 @@
+{
+  "name": "rulebolt",
+  "displayName": "RuleBolt",
+  "version": "0.1.0",
+  "description": "Rules for coding agents that are enforced, not suggested. Stops force pushes, leaked secrets, lost work and fake green tests before they happen.",
+  "author": { "name": "Patric Zeller", "url": "https://github.com/patricznr1" },
+  "homepage": "https://github.com/patricznr1/rulebolt",
+  "repository": "https://github.com/patricznr1/rulebolt",
+  "license": "MIT",
+  "keywords": ["guardrails", "safety", "hooks", "secrets", "git", "testing"]
+}

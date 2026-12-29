@@ -1,0 +1,53 @@
+id = "RB-DB-001"
+title = "Ask before destroying data in a database"
+group = "Data"
+level = "ask"
+why = "DROP, TRUNCATE and a DELETE without WHERE take everything, and there is no undo."
+instead = "Take a backup first, limit the statement with WHERE, or use a migration."
+
+[[match]]
+kind = "command"
+programs = ["psql", "mysql", "mariadb", "sqlite3", "sqlcmd", "clickhouse-client", "cockroach", "duckdb"]
+arg = '(?s)\b(?:DROP\s+(?:TABLE|DATABASE|SCHEMA)|TRUNCATE\b|DELETE\s+FROM\s+[\w."`]+\s*(?:;|$))'
+
+[[match]]
+kind = "command"
+programs = ["dropdb"]
+
+[[match]]
+kind = "command"
+programs = ["redis-cli"]
+arg = '^FLUSH(?:ALL|DB)$'
+
+[[match]]
+kind = "command"
+programs = ["mongosh", "mongo"]
+arg = 'dropDatabase\s*\(|\.drop\s*\(|deleteMany\s*\(\s*\{\s*\}'
+
+[[match]]
+kind = "command"
+programs = ["prisma"]
+sub = ["migrate reset", "db push"]
+flags = ["--force", "--force-reset", "--accept-data-loss"]
+short = "f"
+
+[[match]]
+kind = "command"
+programs = ["rails", "rake"]
+sub = ["db:drop", "db:reset"]
+
+[examples]
+block = [
+  "psql -c 'DROP TABLE users'",
+  "psql $URL -c \"delete from users;\"",
+  "sqlite3 app.db 'TRUNCATE logs'",
+  "redis-cli FLUSHALL",
+  "npx prisma migrate reset --force",
+  "dropdb production",
+]
+pass = [
+  "psql -c 'SELECT * FROM users'",
+  "psql -c 'DELETE FROM users WHERE id = 7'",
+  "grep -rn 'DROP TABLE' migrations",
+  "redis-cli GET key",
+]

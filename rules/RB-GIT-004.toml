@@ -1,0 +1,24 @@
+id = "RB-GIT-004"
+title = "Ask before deleting an unmerged branch"
+group = "Git"
+level = "ask"
+why = "`-D` deletes a branch even if its commits exist nowhere else."
+instead = "Use `git branch -d`. It refuses if anything would be lost."
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["branch"]
+short = "D"
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["branch"]
+flags = ["--delete"]
+short = "d"
+arg = '^(?:--force|-f|-df|-fd)$'
+
+[examples]
+block = ["git branch -D old", "git branch --delete --force old", "git branch -d -f old"]
+pass = ["git branch -d old", "git branch", "git branch new", "git branch -a", "git log -D"]

@@ -1,0 +1,68 @@
+id = "RB-SEC-003"
+title = "Do not print a secret"
+group = "Secrets"
+level = "block"
+why = "The value would end up in the conversation and in every log of it."
+instead = 'Check that it is set, not what it is: `test -n "$API_KEY" && echo set`.'
+
+[[match]]
+kind = "command"
+programs = ["echo", "printf", "write-host", "write-output"]
+arg = '\$(?:env:)?(?:\{(?:env:)?{secret_name}(?:\}|:-)|{secret_name}(?![A-Za-z0-9_]))'
+
+[[match]]
+kind = "command"
+programs = ['\$\{?env:{secret_name}\}?']
+no_args = true
+
+[[match]]
+kind = "command"
+programs = ["get-item", "gi", "get-childitem", "gci", "get-content", "gc"]
+arg = '^Env:[\\/]?{secret_name}$'
+
+[[match]]
+kind = "command"
+programs = ["declare", "typeset"]
+flags = ["-p"]
+arg = '^{secret_name}$'
+
+[[match]]
+kind = "command"
+programs = ["printenv"]
+arg = '^{secret_name}$'
+
+[[match]]
+kind = "command"
+programs = ["python[0-9.]*", "py", "node", "deno", "bun", "ruby"]
+arg = '''(?s)(?:print|puts|console\.\w+)\s*\(?.*(?:environ(?:\.get)?\s*[\[(]\s*['"]|getenv\s*\(\s*['"]|process\.env\.|process\.env\[\s*['"]|ENV\[['"]){secret_name}\b'''
+
+[[match]]
+kind = "command"
+programs = ["gh"]
+sub = ["auth token"]
+
+[examples]
+block = [
+  "echo $API_KEY",
+  "echo \"key: ${OPENAI_API_KEY}\"",
+  "printenv GITHUB_TOKEN",
+  "python -c \"import os; print(os.environ['DB_PASSWORD'])\"",
+  "node -e 'console.log(process.env.STRIPE_SECRET)'",
+  "gh auth token",
+  "declare -p API_TOKEN",
+  "railway run node -e \"console.log(process.env.API_KEY)\"",
+  "PowerShell: $env:API_KEY",
+  "PowerShell: Write-Host $env:API_KEY",
+]
+pass = [
+  "PowerShell: if ($env:API_KEY) { 'set' }",
+  "PowerShell: $env:API_KEY = $null",
+  "test -n \"$API_KEY\" && echo set",
+  "echo \"${API_KEY:+set}\"",
+  "echo $HOME",
+  "printenv PATH",
+  "echo $TOKENS_USED",
+  "echo '$API_KEY'  | grep x > /dev/null; ls",
+  "curl -H \"Authorization: Bearer $API_TOKEN\" https://api.example.com",
+  "python -c \"import os; print(os.environ['PORT'])\"",
+]

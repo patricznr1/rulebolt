@@ -1,0 +1,85 @@
+id = "RB-GIT-003"
+title = "Ask before throwing away uncommitted work"
+group = "Git"
+level = "ask"
+why = "Git keeps no copy of changes that were never committed."
+instead = "Use `git stash`. It clears the working tree and keeps the changes."
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["reset"]
+flags = ["--hard"]
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["checkout", "switch"]
+flags = ["--force", "--discard-changes"]
+short = "f"
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["checkout"]
+target = '^(?:\.|\./|:/)$'
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["checkout"]
+arg = '^--$'
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["restore"]
+not_flags = ["--staged"]
+not_short = "S"
+value_flags = ["-s", "--source"]
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["restore"]
+flags = ["--worktree"]
+short = "W"
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["clean"]
+flags = ["--force"]
+short = "f"
+not_flags = ["--dry-run"]
+not_short = "n"
+value_flags = ["-e", "--exclude"]
+
+[[match]]
+kind = "command"
+programs = ["git"]
+sub = ["stash clear", "stash drop"]
+
+[examples]
+block = [
+  "git reset --hard",
+  "git reset --hard origin/main",
+  "git checkout .",
+  "git checkout -- src/app.py",
+  "git restore .",
+  "git restore src/app.py",
+  "git clean -fdx",
+  "git clean -f -e -n",
+  "git stash clear",
+  "git -C repo reset --hard",
+]
+pass = [
+  "git reset HEAD~1",
+  "git reset --soft HEAD~1",
+  "git checkout -b new",
+  "git checkout main",
+  "git restore --staged src/app.py",
+  "git clean -nfdx",
+  "git stash",
+  "git stash pop",
+]

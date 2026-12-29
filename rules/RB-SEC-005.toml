@@ -1,0 +1,23 @@
+id = "RB-SEC-005"
+title = "Do not write a real key into a file"
+group = "Secrets"
+level = "block"
+why = "Keys in files end up in commits, and commits are forever."
+instead = "Read the key from an environment variable or a secret store."
+
+[[match]]
+kind = "content"
+secret = true
+content = '''(?:\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{36,}|\bgithub_pat_[A-Za-z0-9_]{50,}|\bsk-ant-[A-Za-z0-9_-]{30,}|\bsk-proj-[A-Za-z0-9_-]{30,}|\bsk_live_[A-Za-z0-9]{20,}|\bxox[abprs]-[A-Za-z0-9-]{20,}|\bAIza[0-9A-Za-z_-]{35}\b|-----BEGIN (?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----\s*[A-Za-z0-9+/=]{40})'''
+
+[examples]
+block = [
+  "Write: config.py << key = 'AKIA' + 'x'\nAWS = 'AKIA{16}'",
+  "Write: .github/deploy.yml << token: ghp_{36}",
+  "Edit: src/pay.ts << const k = 'sk_live_{24}'",
+]
+pass = [
+  "Write: config.py << key = os.environ['AWS_ACCESS_KEY_ID']",
+  "Write: README.md << Set ANTHROPIC_API_KEY=sk-ant-...",
+  "Write: src/id.ts << const id = 'AKIAEXAMPLE'",
+]

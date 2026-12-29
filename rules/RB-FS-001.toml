@@ -1,0 +1,74 @@
+id = "RB-FS-001"
+title = "Do not wipe a root, home or project folder"
+group = "Files"
+level = "block"
+why = "This deletes everything you own in one step, and nothing brings it back."
+instead = "Name the exact folder that should go, for example `rm -r ./build`."
+supersedes = ["RB-FS-002"]
+
+[[match]]
+kind = "command"
+programs = ["rm"]
+flags = ["--recursive"]
+short = "rR"
+target = '^(?:/|/\*|~|~/|~/\*|\$\{?HOME\}?/?\*?|\.|\./|\./\*|\.\.|\.\./.*|\*|(?:.*/)?\.git/?|/(?:bin|boot|dev|etc|home|lib|opt|root|sbin|srv|sys|usr|var|Users|System|Library|Applications)/?\*?|/(?:home|Users)/[^/]+/?\*?)$'
+
+[[match]]
+kind = "command"
+programs = ["rm"]
+flags = ["--no-preserve-root"]
+
+[[match]]
+kind = "command"
+programs = ["remove-item", "ri", "rd", "rmdir", "del", "erase"]
+arg = '^(?:[A-Z]:[\\/]?\*?|~|\$HOME|\$env:USERPROFILE|\.|\*|\.git)$'
+windows_flags = ["-recurse", "-rec", "-r", "/s"]
+
+[[match]]
+kind = "command"
+programs = ["mkfs(?:\\..+)?", "wipefs"]
+
+[[match]]
+kind = "command"
+programs = ["shred"]
+target = '^/dev/'
+
+[[match]]
+kind = "command"
+programs = ["dd"]
+arg = '^of=/dev/(?!null|stdout|stderr|zero)'
+
+[examples]
+block = [
+  "rm -rf /",
+  "rm -rf ~",
+  "rm -rf $HOME/",
+  "sudo rm -fr /*",
+  "rm -r -f .",
+  "rm -rf .git",
+  "rm --recursive --force ..",
+  "cd /tmp && rm -rf *",
+  "bash -c 'rm -rf /'",
+  "echo 'rm -rf ~' | sh",
+  "timeout 5 rm -rf /home/me",
+  "docker exec web rm -rf /",
+  "r\\m -rf /",
+  "/bin/rm -rf /",
+  "dd if=image.iso of=/dev/sda",
+  "x=$(rm -rf /)",
+  "shred -n 1 /dev/sda",
+  "PowerShell: Remove-Item -Recurse -Force C:\\",
+  "powershell -Command 'Remove-Item -Recurse ~'",
+]
+pass = [
+  "echo 'rm -rf /'",
+  "git commit -m 'explain why rm -rf / is bad'",
+  "grep -r 'rm -rf /' docs",
+  "rm notes.txt",
+  "rm -f ./old.log",
+  "ls -R /",
+  "dd if=/dev/zero of=/dev/null count=1",
+  "cat <<'EOF' > guide.md\nnever run rm -rf /\nEOF",
+  "# rm -rf /\nls",
+  "PowerShell: Get-ChildItem -Recurse C:\\",
+]

@@ -1,0 +1,45 @@
+id = "RB-TEST-001"
+title = "A pipe hides failing tests"
+group = "Honest results"
+level = "warn"
+why = "The exit code after `pytest | tail` belongs to `tail`. A red test run then looks green."
+instead = "Run `set -o pipefail` first, or write to a file and read the exit code: `pytest > out.txt; echo $?`."
+
+[[match]]
+kind = "command"
+programs = ["{test_runner}"]
+piped = true
+not_flags = ["--version", "--help", "--collect-only", "--co", "--listTests"]
+
+[[match]]
+kind = "command"
+programs = ["python[0-9.]*", "py"]
+flags = ["-m"]
+arg = '^(?:pytest|unittest)$'
+piped = true
+not_flags = ["--version", "--help", "--collect-only", "--co"]
+
+[[match]]
+kind = "command"
+programs = ["npm", "pnpm", "yarn", "bun", "cargo", "go", "make", "mvn", "gradle", "\\./gradlew", "dotnet"]
+sub = ["test", "run test"]
+piped = true
+
+[examples]
+block = [
+  "pytest -q | tail -5",
+  "python -m pytest 2>&1 | grep failed",
+  "npm test | head",
+  "pytest -q |\ntail -5",
+  "npx jest | tail -20",
+  "uv run pytest | tee out.txt",
+  "go test ./... | tail",
+]
+pass = [
+  "pytest -q",
+  "set -o pipefail; pytest -q | tail -5",
+  "pytest --collect-only | head",
+  "pytest > out.txt 2>&1; echo $?",
+  "cat out.txt | grep pytest",
+  "pytest || echo failed",
+]

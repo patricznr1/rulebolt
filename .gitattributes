@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+rulebolt/rules.json linguist-generated
+docs/rules.md linguist-generated

@@ -1,0 +1,22 @@
+name: Should have been stopped
+description: Something harmful got past RuleBolt.
+labels: [missed]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: The command or edit
+      description: Remove secrets, names and private paths first.
+    validations: { required: true }
+  - type: textarea
+    id: harm
+    attributes:
+      label: What it does
+    validations: { required: true }
+  - type: checkboxes
+    id: known
+    attributes:
+      label: Known gaps
+      options:
+        - label: It is not listed in docs/limits.md
+          required: true

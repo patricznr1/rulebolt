@@ -1,0 +1,66 @@
+id = "RB-FS-002"
+title = "Ask before deleting a folder with everything in it"
+group = "Files"
+level = "ask"
+why = "Deleted files skip the trash. Files that were never committed are gone."
+instead = "Delete single files, or let the person confirm the folder. Folders such as node_modules, dist or __pycache__ need no question."
+
+[[match]]
+kind = "command"
+programs = ["rm"]
+flags = ["--recursive"]
+short = "rR"
+unless_all_targets = "{rebuildable}"
+
+[[match]]
+kind = "command"
+programs = ["remove-item", "ri", "rd", "rmdir", "del", "erase"]
+windows_flags = ["-recurse", "-rec", "-r", "/s"]
+not_flags = ["-WhatIf"]
+unless_all_targets = "{rebuildable}"
+
+[[match]]
+kind = "command"
+programs = ["find"]
+flags = ["-delete"]
+unless_text = '^(?!.* -or? ).*(?: -empty | -i?name (?:\*\.py[co]|\*\.py\[co\]|\.DS_Store) )'
+
+[[match]]
+kind = "command"
+programs = ["shred"]
+needs_args = true
+
+[[match]]
+kind = "command"
+programs = ["python[0-9.]*", "py"]
+flags = ["-c"]
+short = "c"
+arg = '\brmtree\s*\('
+
+[examples]
+block = [
+  "rm -rf src",
+  "rm -rf node_modules src",
+  "ls | xargs rm -rf",
+  "find . -name '*.py' -delete",
+  "find . -name '*.pyc' -o -name '*.py' -delete",
+  "shred -u notes.txt",
+  "find . -type d -exec rm -rf {} +",
+  "for d in a b; do rm -rf \"$d\"; done",
+  "python -c \"import shutil; shutil.rmtree('data')\"",
+  "PowerShell: Remove-Item -Recurse .\\src",
+  "cmd /c rd /s /q src",
+]
+pass = [
+  "rm -rf node_modules",
+  "rm -rf ./dist packages/web/build",
+  "rm -rf __pycache__ .pytest_cache",
+  "rm -rf /tmp/rulebolt-test",
+  "rm a.txt b.txt",
+  "rmdir empty",
+  "find . -name '*.py'",
+  "find . -name '*.pyc' -delete",
+  "find . -type d -empty -delete",
+  "PowerShell: Remove-Item -Recurse .\\src -WhatIf",
+  "echo rm -rf src",
+]

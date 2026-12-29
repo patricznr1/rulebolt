@@ -1,0 +1,22 @@
+id = "RB-TEST-003"
+title = "A skipped test is not a passing test"
+group = "Honest results"
+level = "warn"
+why = "A new skip or `.only` takes tests out of the run without anyone noticing."
+instead = "Fix the test. If it has to be skipped, say so in your answer and give the reason."
+
+[[match]]
+kind = "content"
+path = '(?:^|/)(?:tests?|__tests__|spec)/|(?:^|/)test_[^/]+\.py$|\.(?:test|spec)\.[jt]sx?$'
+content = '''(?:@pytest\.mark\.(?:skip|xfail)\b|\bpytest\.skip\(|@unittest\.skip|\b(?:it|test|describe)\.(?:skip|only)\s*\(|\bx(?:it|describe)\s*\()'''
+
+[examples]
+block = [
+  "Write: tests/test_a.py << @pytest.mark.skip\ndef test_a(): ...",
+  "Edit: src/app.test.ts << it.skip('works', () => {})",
+  "Edit: src/app.spec.ts << describe.only('app', () => {})",
+]
+pass = [
+  "Write: tests/test_a.py << def test_a(): assert 1",
+  "Write: docs/testing.md << use it.skip() rarely",
+]
