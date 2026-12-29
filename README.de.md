@@ -55,7 +55,7 @@ Die [bekannten Lücken](docs/limits.md) stehen mit Beispielen da, und ein Test h
 ## Anpassen
 
 Jede Regel lässt sich auf `block`, `ask`, `warn` oder `off` stellen. Die Datei `.rulebolt.json` in einem Projekt darf Regeln **nur verschärfen**.
-So kann ein fremdes Repository deinen Schutz nicht abschalten. [Alle Einstellungen](docs/configuration.md) (englisch).
+Darüber kann ein fremdes Repository deine Regeln also nicht lockern. Über seine Claude-Code-Einstellungen kann es Plugins aber [ganz abschalten](docs/limits.md#a-project-can-switch-rulebolt-off). [Alle Einstellungen](docs/configuration.md) (englisch).
 
 [MIT-Lizenz](LICENSE) · [Mitmachen](CONTRIBUTING.md) · Von [Patric Zeller](https://github.com/patricznr1)
 

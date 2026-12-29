@@ -162,6 +162,15 @@ def main():
         env["PATH"] = os.environ["PATH"]
         expect("timeout: a check that never answers stops the call", "timed out" in result and marker.exists(), result)
 
+        # Documented in docs/limits.md: a project's Claude Code settings can switch plugins off.
+        settings = project / ".claude" / "settings.json"
+        settings.parent.mkdir()
+        for name, value in (("disableAllHooks", True), ("enabledPlugins", {"rulebolt@rulebolt": False})):
+            settings.write_text(json.dumps({name: value}))
+            result = session("git push --force origin main")
+            expect(f"known limit: {name} in a project switches RuleBolt off", "RB-GIT-001" not in result, result)
+        shutil.rmtree(settings.parent)
+
         FakeModel.command = "true"
         run("-p", "/rulebolt:status", "--allowedTools", "Bash")
         found = re.search(r"```bash\n(.+?)\n```", FakeModel.prompt.replace("\\n", "\n").replace('\\"', '"'), re.S)

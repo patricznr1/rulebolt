@@ -126,7 +126,8 @@ reason for it. Otherwise it asks or warns.
 ```
 
 Every rule can be `block`, `ask`, `warn` or `off`. Your own settings may change anything. A `.rulebolt.json` inside a project may
-**only make rules stricter**, so a repository you clone cannot switch your protection off.
+**only make rules stricter**, so a cloned repository cannot loosen your rules through it.
+Its Claude Code settings are another matter: [they can switch plugins off](docs/limits.md#a-project-can-switch-rulebolt-off).
 [All settings](docs/configuration.md)
 
 ## What it is not

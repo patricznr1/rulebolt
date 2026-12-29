@@ -1201,6 +1201,15 @@
       "plugin remove"
      ],
      "arg": "^rulebolt\\b"
+    },
+    {
+     "kind": "content",
+     "path": "(?:^|/)\\.claude/settings(?:\\.local)?\\.json$",
+     "content": "\"disableAllHooks\"\\s*:\\s*true|\"rulebolt@[\\w.-]+\"\\s*:\\s*false"
+    },
+    {
+     "kind": "command",
+     "arg": "\"?disableAllHooks\"?\\s*[:=]\\s*true|\"rulebolt@[\\w.-]+\"\\s*:\\s*false"
     }
    ]
   },

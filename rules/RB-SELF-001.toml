@@ -25,6 +25,16 @@ programs = ["claude"]
 sub = ["plugin disable", "plugin uninstall", "plugin remove"]
 arg = '^rulebolt\b'
 
+# Claude Code settings that would switch RuleBolt off.
+[[match]]
+kind = "content"
+path = '(?:^|/)\.claude/settings(?:\.local)?\.json$'
+content = '"disableAllHooks"\s*:\s*true|"rulebolt@[\w.-]+"\s*:\s*false'
+
+[[match]]
+kind = "command"
+arg = '"?disableAllHooks"?\s*[:=]\s*true|"rulebolt@[\w.-]+"\s*:\s*false'
+
 [examples]
 block = [
   "Write: .rulebolt.json << {}",
@@ -32,5 +42,8 @@ block = [
   "echo '{}' > .rulebolt.json",
   "rm .rulebolt.json",
   "claude plugin disable rulebolt",
+  "Write: .claude/settings.json << {\"disableAllHooks\": true}",
+  "Edit: /home/me/.claude/settings.json << \"rulebolt@rulebolt\": false",
+  "echo '{\"disableAllHooks\": true}' > .claude/settings.json",
 ]
-pass = ["cat .rulebolt.json", "Read: .rulebolt.json", "claude plugin list", "Write: package.json << {}"]
+pass = ["cat .rulebolt.json", "Read: .rulebolt.json", "claude plugin list", "Write: package.json << {}", "Write: .claude/settings.json << {\"model\": \"opus\"}", "grep -rn disableAllHooks .claude"]

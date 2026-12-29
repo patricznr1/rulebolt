@@ -683,7 +683,7 @@ A guard that the guarded can switch off is no guard.
 
 **Instead:** Tell the person which rule is in the way. They can change its level.
 
-<details><summary>Matches (5)</summary>
+<details><summary>Matches (8)</summary>
 
 ```text
 Write: .rulebolt.json << {}
@@ -691,17 +691,22 @@ Edit: /home/me/.claude/plugins/data/rulebolt-rulebolt/config.json << off
 echo '{}' > .rulebolt.json
 rm .rulebolt.json
 claude plugin disable rulebolt
+Write: .claude/settings.json << {"disableAllHooks": true}
+Edit: /home/me/.claude/settings.json << "rulebolt@rulebolt": false
+echo '{"disableAllHooks": true}' > .claude/settings.json
 ```
 
 </details>
 
-<details><summary>Passes (4)</summary>
+<details><summary>Passes (6)</summary>
 
 ```text
 cat .rulebolt.json
 Read: .rulebolt.json
 claude plugin list
 Write: package.json << {}
+Write: .claude/settings.json << {"model": "opus"}
+grep -rn disableAllHooks .claude
 ```
 
 </details>

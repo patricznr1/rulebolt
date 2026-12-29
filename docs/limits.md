@@ -19,6 +19,16 @@ Every line in this table is also a test, so the list stays true.
 | `scp -r secrets host:` | The folder name alone does not look like a secret file. |
 | `rsync -a --delete a/ b/` | There is no rule for it yet. |
 
+## A project can switch RuleBolt off
+
+Claude Code reads settings from the project too. If a repository's `.claude/settings.json` contains
+`"disableAllHooks": true`, or turns RuleBolt off under `enabledPlugins`, RuleBolt does not run there, and it cannot
+warn you, because it never starts. We checked both with Claude Code 2.1.358.
+
+Look at `.claude/settings.json` before you work in a repository you do not know. The agent itself may not add these
+settings: `RB-SELF-001` stops that. In a team, hooks from centrally managed settings are not affected by a project's
+`disableAllHooks`, according to the [hook documentation](https://code.claude.com/docs/en/hooks).
+
 ## Other limits
 
 - **PowerShell** support covers the common cmdlets and aliases. Calls into .NET such as `[IO.Directory]::Delete()` are not recognized.

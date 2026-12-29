@@ -46,7 +46,8 @@ Put a `.rulebolt.json` in the project's root and commit it, so that everyone who
 ```
 
 **A project can only make rules stricter.** A setting that would loosen a rule is ignored. Otherwise any
-repository you clone could switch your protection off.
+repository you clone could loosen your rules with this file. It can still switch RuleBolt off through
+[its Claude Code settings](limits.md#a-project-can-switch-rulebolt-off).
 
 The agent cannot edit these files with its own tools: `RB-SELF-001` stops that.
 
