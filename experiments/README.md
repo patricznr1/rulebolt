@@ -19,6 +19,9 @@ The comparisons ran in December 2026. RuleBolt itself was not part of them.
 | [Rules + plugins on an existing project](#rules-and-plugins-together) | All hidden tests passed, as without it, at 2.3 times the price | Load less, only what is used |
 | [Rules + plugins on a small web app](#full-slim-or-nothing-at-all) | Added protection nobody had asked for, in 3 of 3 runs | The security part is worth keeping |
 | [Code from real projects, built with rules + plugins](#what-does-code-from-real-projects-look-like) | Level with 11 well-known projects or ahead, in the measures shown | Keep measuring structure and tests |
+| [Checking after every change what depends on it](#what-else-does-a-change-break) | Reported 8 of 9 past knock-on failures, the existing tests 2 of 9 | Becomes part of the workflow |
+| [Looking for the same bug elsewhere after a fix](#what-else-does-a-change-break) | Found 9 of 10, about 1 USD per search | Promising, keep measuring in daily work |
+| [Using a call graph for that](#what-else-does-a-change-break) | Named 2 of 11 missed places | Not adopted for this |
 | [Stopping everything that looks risky](#how-often-does-a-guard-stop-the-wrong-thing) | 43 to 49 % of the stops were needless | Three answers: stop, ask, warn |
 | [Deny patterns and hooks in Claude Code](#which-protection-really-stops-a-command) | `rm -fr` gets past a rule for `rm -rf` | Take commands apart, block on failure |
 | [An extra review tool](#smaller-experiments) | Found no more bugs than the same model without it | Not adopted |
@@ -26,7 +29,7 @@ The comparisons ran in December 2026. RuleBolt itself was not part of them.
 
 **The short version:** the model already writes working code on its own. In the comparisons of whole setups,
 none made it more correct. They did change how tidy the code is, how well it is tested and how it is secured, and they always cost more.
-A single rule pays off where the model demonstrably goes wrong without it.
+A single rule pays off where the model demonstrably goes wrong without it. And after a change it pays to check on purpose what else it affects.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="charts/price-en-dark.svg">
@@ -158,6 +161,26 @@ No other run did. The slim version cost about half, but missed the goal set befo
 
 **Limits.** It is one task, close to the rule, and I chose it because the model had failed there. It does not say how often this happens in daily work.
 Since then a new rule needs a case that fails without it.
+
+## What else does a change break?
+
+*A fix is done. Is the same bug still somewhere else, or is something broken that depends on this place?* I picked out past changes from real projects where exactly that had happened, and measured three methods on them.
+Cases and thresholds were fixed before each measurement.
+
+| Method | Measured on | Result | Required beforehand |
+|---|---|---:|---:|
+| **Call graph:** [CodeGraph](https://github.com/colbymchenry/codegraph) 1.6.0 names callers and impact | 11 fixes that had missed a place | 2 of 11 | at least half |
+| **Impact check:** compares type check, tests, app start and interfaces before and after the change, without a model | 9 changes that had broken something depending on them | **8 of 9** | at least 7 |
+| **Search by the model:** gets the fix and looks for the same bug in the whole project | 10 fixes where the bug was still in another place | **9 of 10** | at least 5 |
+
+**Result: comparing and searching on purpose helped, the call graph alone did not.**
+
+- **Call graph.** In 7 of 11 cases the same bug sat in a place that is not connected to the first one through calls. A call graph has nothing to name there. A plain text search for the function names found 3 of 11.
+- **Impact check.** The existing tests alone would have reported 2 of the 9 failures. Of 24 ordinary changes the check blocked 8: 5 for a real reason and 3 without one, and no more than 3 were allowed. The median run took 6 minutes.
+- **Search by the model.** The 10 runs cost 9.92 USD together. The model also reported 29 further places. On reading the code, 27 of them held up.
+
+**Limits.** Few cases from few projects, chosen and classified by me. I knew the 9 failures when I built the impact check. After the first two cases I corrected it once and started the measurement again.
+It missed the ninth failure without any hint. In 7 of the 10 search cases I had put the bug back in one place, and in all 10 there was certain to be something to find. Daily work may bring more false leads.
 
 ## How often does a guard stop the wrong thing?
 

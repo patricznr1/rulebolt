@@ -54,6 +54,7 @@ ohne Zusätze an: bei 24 echten Fehlerbehebungen, 29 Programmen und einem besteh
 
 - **Eine Regel hilft dort, wo das Modell ohne sie scheitert.** Ein einziger Absatz verhinderte einen Fehler in 6 von 6 Läufen. Ohne ihn trat der Fehler in allen 6 auf.
 - **Mehr Zusätze machten den Code nicht richtiger.** Sie veränderten Aufbau, Tests und Sicherheit und kosteten das 1,4- bis 3-Fache.
+- **Nach einer Änderung prüfen, was davon abhängt.** Ein Vergleich vorher und nachher meldete 8 von 9 alten Folgeschäden. Die vorhandenen Tests allein hätten 2 gemeldet.
 - **Wächter, die oft falschliegen, werden abgeschaltet.** Daher kommen die drei Antworten.
 
 [Alle Versuche mit Zahlen, Grenzen und Daten](experiments/README.de.md)

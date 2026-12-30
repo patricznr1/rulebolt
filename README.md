@@ -121,6 +121,7 @@ on 24 real bug fixes, 29 programs and an existing project. A few things I learne
 
 - **A rule helps where the model fails without it.** One paragraph prevented a mistake in 6 of 6 runs. Without it, the mistake was there in all 6.
 - **More extras did not mean more correct code.** They changed structure, tests and security, and they cost 1.4 to 3 times as much.
+- **After a change, check what depends on it.** A before-and-after comparison reported 8 of 9 past knock-on failures. The existing tests alone would have reported 2.
 - **A guard that is often wrong gets switched off.** That is where the three answers come from.
 
 [All experiments, with numbers, limits and data](experiments/README.md)
