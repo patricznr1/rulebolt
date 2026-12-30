@@ -114,6 +114,17 @@ The hook adds about **57 ms** to a call. Nearly all of that is Python starting.
 When we reviewed 708 of its stops, 349 had been needless. So here a rule only stops a command when there is hardly ever a good
 reason for it. Otherwise it asks or warns.
 
+## What really helps a coding agent?
+
+I test that in a series of experiments. Test setups with rules, hooks and plugins, among them the rules RuleBolt grew out of, compete with plain Claude Code
+on 24 real bug fixes, 29 programs and an existing project. A few things I learned:
+
+- **A rule helps where the model fails without it.** One paragraph prevented a mistake in 6 of 6 runs. Without it, the mistake was there in all 6.
+- **More extras did not mean more correct code.** They changed structure, tests and security, and they cost 1.4 to 3 times as much.
+- **A guard that is often wrong gets switched off.** That is where the three answers come from.
+
+[All experiments, with numbers, limits and data](experiments/README.md)
+
 ## Make it yours
 
 ```json

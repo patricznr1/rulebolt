@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New: [experiments](experiments/README.md) on what really helps a coding agent, with data and scripts.
+
 ## 0.1.0 (2026-12-29)
 
 - 21 rules for files, Git, secrets, databases, infrastructure and honest test results.

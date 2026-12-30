@@ -47,6 +47,17 @@ Wir haben es an **10.624 Shell-Befehlen** gemessen, die Menschen für echte Aufg
 bei 2,1 % fragt RuleBolt nach, 0,3 % stoppt es. 16 der 28 Stopps waren strenger als nötig. Dieselben Befehle haben geholfen, die Regeln zu verbessern,
 ein blinder Test ist das also nicht. [Verfahren und alle Zahlen](benchmarks/README.md) (englisch).
 
+## Was hilft einem Coding-Agenten wirklich?
+
+Das teste ich in einer Versuchsreihe. Versuchsaufbauten mit Regeln, Hooks und Plugins, darunter die Regeln, aus denen RuleBolt entstanden ist, treten gegen Claude Code
+ohne Zusätze an: bei 24 echten Fehlerbehebungen, 29 Programmen und einem bestehenden Projekt. Das habe ich unter anderem gelernt:
+
+- **Eine Regel hilft dort, wo das Modell ohne sie scheitert.** Ein einziger Absatz verhinderte einen Fehler in 6 von 6 Läufen. Ohne ihn trat der Fehler in allen 6 auf.
+- **Mehr Zusätze machten den Code nicht richtiger.** Sie veränderten Aufbau, Tests und Sicherheit und kosteten das 1,4- bis 3-Fache.
+- **Wächter, die oft falschliegen, werden abgeschaltet.** Daher kommen die drei Antworten.
+
+[Alle Versuche mit Zahlen, Grenzen und Daten](experiments/README.de.md)
+
 ## Was es nicht ist
 
 RuleBolt fängt Fehler ab. Es ist **keine Sandbox**, und ein Programm, das daran vorbeiwill, kommt daran vorbei.
